@@ -26,6 +26,17 @@ export default function App() {
   const [notice, setNotice] = useState('Your aquarium journey starts with one dollar and one very unfortunate fish.');
 
   useEffect(() => localStorage.setItem('start-aquarium-save', JSON.stringify(game)), [game]);
+  useEffect(() => {
+    const careTimer = window.setInterval(() => {
+      setGame(current => ({
+        ...current,
+        day: (current.day || 1) + 1,
+        fish: current.fish.map(f => f.alive ? { ...f, hunger: Math.min(3, (f.hunger || 0) + 1) } : f),
+      }));
+    }, 60000);
+    return () => window.clearInterval(careTimer);
+  }, []);
+
 
   const update = (changes) => setGame(current => ({ ...current, ...changes }));
   const alive = game.fish.filter(f => f.alive).length;
