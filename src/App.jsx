@@ -40,6 +40,26 @@ export default function App() {
   }, []);
 
 
+  useEffect(() => {
+    const visitorTimer = window.setInterval(() => {
+      setGame(current => {
+        const living = current.fish.filter(f => f.alive);
+        if (!current.open || living.length === 0) return current;
+        const healthy = living.filter(f => (f.hunger || 0) < 3).length;
+        if (healthy === 0) return current;
+        const guests = Math.max(1, Math.min(3, healthy));
+        const donation = Math.max(1, Math.floor(healthy / 2) + current.tankLevel + (current.filterLevel || 0) + (current.decorations || 0));
+        return {
+          ...current,
+          cash: current.cash + donation,
+          donations: current.donations + donation,
+          visitors: current.visitors + guests,
+        };
+      });
+    }, 30000);
+    return () => window.clearInterval(visitorTimer);
+  }, []);
+
   const update = (changes) => setGame(current => ({ ...current, ...changes }));
   const alive = game.fish.filter(f => f.alive).length;
 
@@ -131,7 +151,7 @@ export default function App() {
         <section className="stats">
           <article className="stat-card"><span>AVAILABLE CASH</span><strong>${game.cash.toFixed(2)}</strong><small>Spend wisely</small></article>
           <article className="stat-card"><span>LIVING FISH</span><strong>{alive}</strong><small>Take care of them</small></article>
-          <article className="stat-card"><span>VISITORS</span><strong>{game.visitors}</strong><small>Lifetime visitors</small></article>
+          <article className="stat-card"><span>VISITORS</span><strong>{game.visitors}</strong><small>Lifetime visitors · passive guests</small></article>
           <article className="stat-card"><span>DONATIONS</span><strong>${game.donations}</strong><small>Lifetime earnings</small></article>
         </section>
 
@@ -142,7 +162,7 @@ export default function App() {
             {game.cleaned && alive > 0 ? <div className="swimming-fish">{game.fish.filter(f => f.alive).slice(0, 5).map((f, i) => <span key={f.id} style={{ top: `${28 + i * 12}%`, animationDelay: `${i * -1.2}s` }}>🐠</span>)}</div> : <div className="tank-empty">{game.cleaned ? 'Your tank is waiting for fish' : 'A little cleaning is needed...'}</div>}
             <div className="sand"></div>
           </div>
-          <div className="tank-info"><div><h3>Starter Glass Tank</h3><p>Level {game.tankLevel} · {alive} living fish · {game.cleaned ? 'Clean' : 'Needs cleaning'}</p></div><div className="tank-actions"><button className="button secondary" onClick={cleanTank} disabled={game.cleaned}>{game.cleaned ? '✓ Cleaned' : 'Clean tank'}</button><button className="button primary" onClick={openAquarium} disabled={game.open}>Open aquarium</button></div></div>
+          <div className="tank-info"><div><h3>Starter Glass Tank</h3><p>Level {game.tankLevel} · {alive} living fish · {game.cleaned ? 'Clean' : 'Needs cleaning'} · {game.open ? 'Visitors earning donations automatically' : 'Closed to visitors'}</p></div><div className="tank-actions"><button className="button secondary" onClick={cleanTank} disabled={game.cleaned}>{game.cleaned ? '✓ Cleaned' : 'Clean tank'}</button><button className="button primary" onClick={openAquarium} disabled={game.open}>Open aquarium</button></div></div>
         </section>
 
         <div className="section-heading"><div><span className="eyebrow">WHAT WILL YOU DO NEXT?</span><h2>Daily activities</h2></div></div>
