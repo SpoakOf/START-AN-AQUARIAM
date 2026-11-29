@@ -127,7 +127,7 @@ export default function Aquarium3D({ fish = [], cleaned = false, decorations = 0
       renderer.dispose();
       if (renderer.domElement.parentNode === element) element.removeChild(renderer.domElement);
     };
-  }, [fish, cleaned, decorations, tankLevel]);
+  }, [fish.map(item => item.id + item.species).join('|'), cleaned, decorations, tankLevel]);
 
   return <div className="aquarium-3d" ref={host} role="img" aria-label={fish.length ? 'Three-dimensional aquarium with swimming fish' : 'Three-dimensional empty aquarium'}><div className="aquarium-3d-label">{cleaned ? 'LIVE AQUARIUM VIEW' : 'STARTER TANK · NEEDS CLEANING'}</div><div className="aquarium-3d-count">{fish.length} / {3 + (tankLevel - 1) * 3} fish</div><div className="aquarium-fallback">3D aquarium unavailable in this browser</div></div>;
 }
