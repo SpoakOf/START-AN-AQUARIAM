@@ -8,6 +8,7 @@ const START = {
   visitors: 0,
   donations: 0,
   tankLevel: 1,
+  day: 1,
 };
 
 const species = [
@@ -35,13 +36,25 @@ export default function App() {
     setNotice('The tank is clean. Now you need a living fish!');
   }
 
+  function feedFish() {
+    const hungryFish = game.fish.filter(f => f.alive && (f.hunger ?? 0) > 0);
+    if (alive === 0) return setNotice('Catch a living fish before you can feed it.');
+    if (game.cash < 1) return setNotice('You need $1 to buy fish food.');
+    if (hungryFish.length === 0) return setNotice('Your fish are already well fed!');
+    update({
+      cash: game.cash - 1,
+      fish: game.fish.map(f => f.alive ? { ...f, hunger: 0 } : f),
+    });
+    setNotice('You fed your fish. Healthy fish help your aquarium thrive!');
+  }
+
   function fish() {
     if (!game.cleaned) return setNotice('Clean the starter tank before fishing.');
     if (game.cash < 1) return setNotice('You need $1 for bait. Earn donations or wait for visitors.');
     const roll = Math.random() * 100;
     let total = 0;
     const catchItem = species.find(s => (total += s.chance) >= roll) || species[0];
-    update({ cash: game.cash - 1, fish: [...game.fish, { id: Date.now(), name: catchItem.name, species: catchItem.name, alive: true }] });
+    update({ cash: game.cash - 1, fish: [...game.fish, { id: Date.now(), name: catchItem.name, species: catchItem.name, alive: true, hunger: 0 }] });
     setNotice(`You caught a ${catchItem.name}! It has been added to your aquarium.`);
   }
 
