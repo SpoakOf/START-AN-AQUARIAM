@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Aquarium3D from './Aquarium3D.jsx';
 
 const SAVE_KEY = 'start-aquarium-save-v2';
 const SPECIES = [
@@ -177,11 +178,7 @@ export default function App() {
 
       {tab === 'overview' && <>
         <div className="section-heading"><div><span className="eyebrow">THE MAIN ATTRACTION</span><h2>Your aquarium</h2></div><span className={game.open ? 'status open' : 'status'}>{game.open ? '● OPEN' : '● CLOSED'}</span></div>
-        <section className="tank-card"><div className="tank-scene">
-          <div className="water-glow"></div><div className="bubbles">°　·　°　　·　°</div>
-          {game.cleaned && alive ? <div className="swimming-fish">{aliveFish.slice(0, 9).map((f, i) => { const data = SPECIES.find(s => s.name === f.species); return <span key={f.id} style={{ top: (15 + (i % 6) * 13) + '%', animationDelay: (i * -1.3) + 's' }}>{data ? data.emoji : '🐠'}</span>; })}</div> : <div className="tank-empty">{game.cleaned ? 'Your tank is waiting for fish' : 'A little cleaning is needed...'}</div>}
-          {game.decorations > 0 && <div className="tank-plant">🌿　🌱　🌿</div>}<div className="sand"></div>
-        </div><div className="tank-info"><div><h3>Starter Glass Tank · Level {game.tankLevel}</h3><p>{alive} living fish / {capacity} capacity · {game.cleaned ? 'Clean water' : 'Needs cleaning'} · {game.filterLevel ? 'Filtered' : 'Basic filtration'}</p></div><div className="tank-actions"><button className="button secondary" onClick={cleanTank} disabled={game.cleaned}>{game.cleaned ? '✓ Cleaned' : 'Clean tank'}</button><button className="button primary" onClick={openAquarium} disabled={game.open}>Open aquarium</button></div></div></section>
+        <section className="tank-card"><div className="tank-scene"><Aquarium3D fish={game.cleaned ? aliveFish : []} cleaned={game.cleaned} decorations={game.decorations} tankLevel={game.tankLevel} /></div><div className="tank-info"><div><h3>Starter Glass Tank · Level {game.tankLevel}</h3><p>{alive} living fish / {capacity} capacity · {game.cleaned ? 'Clean water' : 'Needs cleaning'} · {game.filterLevel ? 'Filtered' : 'Basic filtration'}</p></div><div className="tank-actions"><button className="button secondary" onClick={cleanTank} disabled={game.cleaned}>{game.cleaned ? '✓ Cleaned' : 'Clean tank'}</button><button className="button primary" onClick={openAquarium} disabled={game.open}>Open aquarium</button></div></div></section>
         <div className="section-heading"><div><span className="eyebrow">BUILD YOUR BUSINESS</span><h2>Daily activities</h2></div></div>
         <section className="activity-grid">
           <article className="activity-card"><div className="activity-icon">🎣</div><h3>Go fishing</h3><p>Spend $1 on bait. Your rod and tank level affect the fish you can catch.</p><button className="button primary full" onClick={fish} disabled={!game.cleaned || full}>Cast your line · $1</button></article>
