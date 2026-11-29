@@ -9,6 +9,8 @@ const START = {
   donations: 0,
   tankLevel: 1,
   day: 1,
+  filterLevel: 0,
+  decorations: 0,
 };
 
 const species = [
@@ -89,6 +91,17 @@ export default function App() {
     setNotice('Tank upgraded! Your aquarium can attract more visitors.');
   }
 
+  function buyShopItem(item) {
+    const owned = item.id === 'filter' ? game.filterLevel > 0 : game.decorations > 0;
+    if (owned) return setNotice('You already own this aquarium upgrade.');
+    if (game.cash < item.cost) return setNotice(`You need ${item.cost} to buy ${item.name}.`);
+    update({
+      cash: game.cash - item.cost,
+      ...(item.id === 'filter' ? { filterLevel: 1 } : { decorations: game.decorations + 1 }),
+    });
+    setNotice(`${item.name} added! Your aquarium is becoming more welcoming.`);
+  }
+
   function reset() {
     if (window.confirm('Reset all aquarium progress?')) {
       setGame(START);
@@ -138,6 +151,11 @@ export default function App() {
           <article className="activity-card"><div className="activity-icon">🪙</div><h3>Welcome visitors</h3><p>Open your aquarium and collect donations from people who visit.</p><button className="button secondary full" onClick={collectDonations}>Collect donations</button></article>
           <article className="activity-card"><div className="activity-icon">🫧</div><h3>Upgrade your tank</h3><p>Improve your aquarium to make it more attractive to visitors.</p><button className="button secondary full" onClick={upgradeTank}>Upgrade · ${game.tankLevel * 10}</button></article>
           <article className="activity-card"><div className="activity-icon">🥬</div><h3>Feed your fish</h3><p>Fish get hungry as days pass. Keep them fed for a healthy aquarium.</p><button className="button secondary full" onClick={feedFish}>Buy food · $1</button></article>
+        </section>
+        <div className="section-heading collection-heading"><div><span className="eyebrow">UPGRADE YOUR AQUARIUM</span><h2>Aquarium shop</h2></div><span className="status">SUPPLIES</span></div>
+        <section className="shop-grid">
+          <article className="shop-item"><div className="activity-icon">🧽</div><h3>Better filter</h3><p>Cleaner water helps keep your aquarium healthy.</p><button className="button secondary" onClick={() => buyShopItem({ id: 'filter', name: 'Better filter', cost: 12 })} disabled={game.filterLevel > 0}>{game.filterLevel > 0 ? '✓ Owned' : 'Buy · $12'}</button></article>
+          <article className="shop-item"><div className="activity-icon">🌿</div><h3>Aquatic plants</h3><p>Add natural decoration to make the tank more attractive.</p><button className="button secondary" onClick={() => buyShopItem({ id: 'plants', name: 'Aquatic plants', cost: 8 })} disabled={game.decorations > 0}>{game.decorations > 0 ? '✓ Owned' : 'Buy · $8'}</button></article>
         </section>
         <div className="section-heading collection-heading"><div><span className="eyebrow">MEET YOUR AQUATIC FRIENDS</span><h2>Fish collection</h2></div><span className="status">{game.fish.length} TOTAL</span></div>
         <section className="fish-list">
