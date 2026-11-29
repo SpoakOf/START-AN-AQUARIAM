@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react';
+
+const START = {
+  cash: 1,
+  fish: [{ id: 1, name: 'Old Goldie', species: 'Goldfish', alive: false }],
+  cleaned: false,
+  open: false,
+  visitors: 0,
+  donations: 0,
+  tankLevel: 1,
+};
+
+const species = [
+  { name: 'Guppy', price: 3, chance: 50 },
+  { name: 'Goldfish', price: 5, chance: 30 },
+  { name: 'Neon Tetra', price: 8, chance: 15 },
+  { name: 'Betta', price: 15, chance: 5 },
+];
+
+export default function App() {
+  const [game, setGame] = useState(() => {
+    try { return { ...START, ...JSON.parse(localStorage.getItem('start-aquarium-save') || '{}') }; }
+    catch { return START; }
+  });
+  const [notice, setNotice] = useState('Your aquarium journey starts with one dollar and one very unfortunate fish.');
+
+  useEffect(() => localStorage.setItem('start-aquarium-save', JSON.stringify(game)), [game]);
+
+  const update = (changes) => setGame(current => ({ ...current, ...changes }));
+  const alive = game.fish.filter(f => f.alive).length;
+
+  function cleanTank() {
+    if (game.cleaned) return;
+    update({ cleaned: true });
+    setNotice('The tank is clean. Now you need a living fish!');
+  }
+
+  function fish() {
+    if (!game.cleaned) return setNotice('Clean the starter tank before fishing.');
+    if (game.cash < 1) return setNotice('You need $1 for bait. Earn donations or wait for visitors.');
+    const roll = Math.random() * 100;
+    let total = 0;
+    const catchItem = species.find(s => (total += s.chance) >= roll) || species[0];
+    update({ cash: game.cash - 1, fish: [...game.fish, { id: Date.now(), name: catchItem.name, species: catchItem.name, alive: true }] });
+    setNotice(`You caught a ${catchItem.name}! It has been added to your aquarium.`);
+  }
+
+  function openAquarium() {
+    if (!game.cleaned || alive === 0) return setNotice('You need a clean tank and at least one living fish to open.');
+    update({ open: true });
+    setNotice('Your aquarium is open! Visitors are starting to arrive.');
+  }
+
+  function collectDonations() {
+    if (!game.open) return setNotice('Open your aquarium to welcome visitors.');
+    const earned = Math.max(1, alive * 2 + game.tankLevel);
+    update({ cash: game.cash + earned, donations: game.donations + earned, visitors: game.visitors + 3 });
+    setNotice(`Visitors donated $${earned}. Keep improving your aquarium!`);
+  }
+
+  function upgradeTank() {
+    const cost = game.tankLevel * 10;
+    if (game.cash < cost) return setNotice(`The next tank upgrade costs $${cost}.`);
+    update({ cash: game.cash - cost, tankLevel: game.tankLevel + 1 });
+    setNotice('Tank upgraded! Your aquarium can attract more visitors.');
+  }
+
+  function reset() {
+    if (window.confirm('Reset all aquarium progress?')) {
+      setGame(START);
+      setNotice('A fresh start. Take good care of your fish!');
+    }
+  }
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand-mark">🐠</div>
+        <div className="brand">START AN<br />AQUARIUM</div>
+        <p className="side-caption">A tiny tank. A big dream.</p>
+        <div className="side-label">YOUR AQUARIUM</div>
+        <div className="side-link active">◈ Overview</div>
+        <div className="side-link">♧ Fish collection</div>
+        <div className="side-link">⌂ Aquarium shop</div>
+        <div className="side-bottom">Day 1 · Beginner aquarist</div>
+      </aside>
+
+      <section className="main-content">
+        <header className="topbar">
+          <div><span className="eyebrow">YOUR FIRST AQUARIUM</span><h1>Good morning, Aquarist.</h1></div>
+          <div className="wallet">💵 <strong>${game.cash.toFixed(2)}</strong></div>
+        </header>
+
+        <section className="stats">
+          <article className="stat-card"><span>AVAILABLE CASH</span><strong>${game.cash.toFixed(2)}</strong><small>Spend wisely</small></article>
+          <article className="stat-card"><span>LIVING FISH</span><strong>{alive}</strong><small>Take care of them</small></article>
+          <article className="stat-card"><span>VISITORS</span><strong>{game.visitors}</strong><small>Lifetime visitors</small></article>
+          <article className="stat-card"><span>DONATIONS</span><strong>${game.donations}</strong><small>Lifetime earnings</small></article>
+        </section>
+
+        <div className="section-heading"><div><span className="eyebrow">THE MAIN ATTRACTION</span><h2>Your aquarium</h2></div><span className={game.open ? 'status open' : 'status'}>{game.open ? '● OPEN' : '● CLOSED'}</span></div>
+        <section className="tank-card">
+          <div className="tank-scene">
+            <div className="water-glow"></div><div className="bubbles">°　·　°　　·　°</div>
+            {game.cleaned && alive > 0 ? <div className="swimming-fish">{game.fish.filter(f => f.alive).slice(0, 5).map((f, i) => <span key={f.id} style={{ top: `${28 + i * 12}%`, animationDelay: `${i * -1.2}s` }}>🐠</span>)}</div> : <div className="tank-empty">{game.cleaned ? 'Your tank is waiting for fish' : 'A little cleaning is needed...'}</div>}
+            <div className="sand"></div>
+          </div>
+          <div className="tank-info"><div><h3>Starter Glass Tank</h3><p>Level {game.tankLevel} · {alive} living fish · {game.cleaned ? 'Clean' : 'Needs cleaning'}</p></div><div className="tank-actions"><button className="button secondary" onClick={cleanTank} disabled={game.cleaned}>{game.cleaned ? '✓ Cleaned' : 'Clean tank'}</button><button className="button primary" onClick={openAquarium} disabled={game.open}>Open aquarium</button></div></div>
+        </section>
+
+        <div className="section-heading"><div><span className="eyebrow">WHAT WILL YOU DO NEXT?</span><h2>Daily activities</h2></div></div>
+        <section className="activity-grid">
+          <article className="activity-card"><div className="activity-icon">🎣</div><h3>Go fishing</h3><p>Spend $1 on bait and try to catch a new fish for your tank.</p><button className="button primary full" onClick={fish}>Cast your line · $1</button></article>
+          <article className="activity-card"><div className="activity-icon">🪙</div><h3>Welcome visitors</h3><p>Open your aquarium and collect donations from people who visit.</p><button className="button secondary full" onClick={collectDonations}>Collect donations</button></article>
+          <article className="activity-card"><div className="activity-icon">🫧</div><h3>Upgrade your tank</h3><p>Improve your aquarium to make it more attractive to visitors.</p><button className="button secondary full" onClick={upgradeTank}>Upgrade · ${game.tankLevel * 10}</button></article>
+        </section>
+        <div className="notice">💡 {notice}</div>
+        <footer><span>START AN AQUARIUM · Build something wonderful, one fish at a time.</span><button onClick={reset}>Reset save</button></footer>
+      </section>
+    </main>
+  );
+}
