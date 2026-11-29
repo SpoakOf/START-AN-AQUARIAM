@@ -65,7 +65,7 @@ export default function App() {
         const income = current.open && healthyCount > 0
           ? (Math.max(1, Math.floor(healthyCount / 2) + current.tankLevel + current.filterLevel * 2 + current.decorations * 2) * elapsed)
           : 0;
-        return { ...current, fish, day: (current.day || 1) + Math.floor(elapsed / 2), visitors: current.visitors + guests, cash: current.cash + income, donations: current.donations + income, lastTick: now };
+        return { ...current, fish, day: (current.day || 1) + Math.max(0, Math.floor(now / 60000) - Math.floor((current.lastTick || now) / 60000)), visitors: current.visitors + guests, cash: current.cash + income, donations: current.donations + income, lastTick: now };
       });
     }, 30000);
     return () => window.clearInterval(timer);
