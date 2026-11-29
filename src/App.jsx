@@ -137,6 +137,15 @@ export default function App() {
           <article className="activity-card"><div className="activity-icon">🎣</div><h3>Go fishing</h3><p>Spend $1 on bait and try to catch a new fish for your tank.</p><button className="button primary full" onClick={fish}>Cast your line · $1</button></article>
           <article className="activity-card"><div className="activity-icon">🪙</div><h3>Welcome visitors</h3><p>Open your aquarium and collect donations from people who visit.</p><button className="button secondary full" onClick={collectDonations}>Collect donations</button></article>
           <article className="activity-card"><div className="activity-icon">🫧</div><h3>Upgrade your tank</h3><p>Improve your aquarium to make it more attractive to visitors.</p><button className="button secondary full" onClick={upgradeTank}>Upgrade · ${game.tankLevel * 10}</button></article>
+          <article className="activity-card"><div className="activity-icon">🥬</div><h3>Feed your fish</h3><p>Fish get hungry as days pass. Keep them fed for a healthy aquarium.</p><button className="button secondary full" onClick={feedFish}>Buy food · $1</button></article>
+        </section>
+        <div className="section-heading collection-heading"><div><span className="eyebrow">MEET YOUR AQUATIC FRIENDS</span><h2>Fish collection</h2></div><span className="status">{game.fish.length} TOTAL</span></div>
+        <section className="fish-list">
+          {game.fish.map(f => <article className="fish-row" key={f.id}>
+            <span className="fish-avatar">{f.alive ? '🐠' : '🐟'}</span>
+            <div className="fish-details"><strong>{f.name}</strong><small>{f.alive ? 'Living fish' : 'Starter fish · deceased'}</small></div>
+            {f.alive && <span className={`hunger-tag hunger-${f.hunger || 0}`}>{['Well fed', 'A little hungry', 'Hungry', 'Very hungry'][f.hunger || 0]}</span>}
+          </article>)}
         </section>
         <div className="notice">💡 {notice}</div>
         <footer><span>START AN AQUARIUM · Build something wonderful, one fish at a time.</span><button onClick={reset}>Reset save</button></footer>
